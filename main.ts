@@ -151,6 +151,15 @@ if (problems.length > 0) {
   mkdirSync(OUT_DIR, { recursive: true });
   const target = join(OUT_DIR, 'entry.png');
   writeFileSync(target, png);
-  const size = header === null ? 'unknown size' : `${header.width}x${header.height}`;
-  console.log(`main.ts: wrote ${target} (${size}, ${png.length} bytes, sha256 ${digest.slice(0, 12)}…)`);
+
+  // What the run published is what the judge reads, so read it back and hold it to the same digest:
+  // a short write or a filesystem that mangles the bytes is a failed run, not a silently different entry.
+  const written = createHash('sha256').update(readFileSync(target)).digest('hex');
+  if (written !== digest) {
+    console.error(`main.ts: ${target} holds sha256 ${written}, not the bytes this run wrote (${digest})`);
+    process.exitCode = 1;
+  } else {
+    const size = header === null ? 'unknown size' : `${header.width}x${header.height}`;
+    console.log(`main.ts: wrote ${target} (${size}, ${png.length} bytes, sha256 ${digest.slice(0, 12)}…)`);
+  }
 }
