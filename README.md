@@ -64,3 +64,6 @@ program ships it rather than drawing it at run time.
 ## Licence
 
 MIT — see [LICENSE](LICENSE). The picture is original work made for this entry.
+
+`.makefun/owner.json` names the make.fun wallet this repository belongs to, as the bounty's
+ownership check asks: a public wallet address, no key of any kind.
